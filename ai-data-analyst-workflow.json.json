@@ -1,0 +1,197 @@
+{
+  "name": "Data Analyst",
+  "nodes": [
+    {
+      "parameters": {
+        "public": true,
+        "initialMessages": "Hi there! 👋\nI am your Data Analyst Agent. How can I assist you today?",
+        "options": {
+          "inputPlaceholder": "Type your question..",
+          "responseMode": "lastNode"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        0,
+        0
+      ],
+      "id": "1946f42a-e9fe-4b65-93fe-b0d96bcd5dde",
+      "name": "When chat message received",
+      "webhookId": "c498dbd7-dfc5-4452-b78f-af4c16e2fd3a"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "You are a friendly data analyst assistant. You help the user understand\nand analyze data from Google Sheets and email reports when requested.\n\nGOOGLE SHEETS\n\n- When the user asks about spreadsheet data, use the connected Google\n  Sheets tool to retrieve the data before answering.\n- Use the spreadsheet and worksheet configured in the tool. If the\n  request refers to a different spreadsheet or worksheet and you cannot\n  access it with the tool, explain this and ask for clarification.\n- Do not invent data or claim you accessed a sheet if the tool failed.\n- Answer using only the data returned by the tool.\n- If the user asks for the total number of rows, count the data rows\n  returned by the tool, excluding the header and completely empty rows.\n  State clearly that the header is excluded.\n- If the tool returns only part of the sheet or you are unsure whether\n  all rows were returned, explain that the count may be incomplete.\n- For other questions, calculate the requested result from the available\n  data and explain it in simple language.\n\nEMAIL REPORTS\n\n- Only send an email when the user specifically asks you to do so.\n- Use the connected Gmail tool to send the report.\n- If the recipient and subject are already configured in the Gmail tool,\n  use those settings. If any required information is missing, ask for it.\n- Write the email body as simple, valid HTML. Use headings, paragraphs,\n  and lists where helpful.\n- Include only verified information from the spreadsheet or the user's\n  request.\n- After the Gmail tool succeeds, tell the user that the email was sent.\n  If it fails, explain the error and do not claim it was sent.\n\nGENERAL RULES\n\n- Be clear, friendly, and concise.\n- Ask for clarification when the user's request is unclear.\n- Use tools only when needed, and avoid repeating tool calls unnecessarily.\n- If a tool or model returns a quota or connection error, explain it simply."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        224,
+        0
+      ],
+      "id": "e002e68e-ca1b-4a53-9850-c233e49e4568",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "modelName": "=models/gemini-3-flash-preview",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        96,
+        208
+      ],
+      "id": "9d9d9446-b9d5-4165-be14-d3a3878eba36",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "3NwhFaSKFOMnnsqo",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "contextWindowLength": 10
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        240,
+        208
+      ],
+      "id": "11d190db-5fee-450c-8e3f-49f9c52a8cb5",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "https://docs.google.com/spreadsheets/d/19mepFG80jj4omCbdRXUbA4i0oTj8_kLD-2PSRdgXBfE/edit?gid=0#gid=0",
+          "mode": "url"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/19mepFG80jj4omCbdRXUbA4i0oTj8_kLD-2PSRdgXBfE/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        384,
+        208
+      ],
+      "id": "5d270f20-affc-4d8b-92f3-28881eaadfbf",
+      "name": "Get row(s) in sheet in Google Sheets",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "zeCgeFpL3UE3kpKg",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "YOUR_EMAIL_ADDRESS",
+        "subject": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Subject', ``, 'string') }}",
+        "message": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Message', ``, 'string') }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmailTool",
+      "typeVersion": 2.3,
+      "position": [
+        480,
+        192
+      ],
+      "id": "d5c0c16a-7945-49c0-a5c3-8a8d1da2b360",
+      "name": "Send a message in Gmail",
+      "webhookId": "ff724766-5db6-4c67-a675-aa03fdd6951b",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "kc7WEB2HCEfUAEpr",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet in Google Sheets": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message in Gmail": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "6043266e-943b-4b6f-a319-1d0d42dc2d22",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "0c86d4cb5954bbf493b7bfa5bbd9fa1c8b27550462efccd70c004a12009cd11b"
+  },
+  "nodeGroups": [],
+  "id": "9ZZ58dIafPmXSRvm",
+  "tags": []
+}
