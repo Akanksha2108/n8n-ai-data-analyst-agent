@@ -53,6 +53,10 @@ credentials and email settings before testing email reports.
 - The workflow requires access to the configured Google Sheet.
 - A running n8n instance is required to use the agent.
 
+## Demo Video
+
+[Watch the AI Data Analyst Agent demonstration](https://youtu.be/KmBfTTtPPk8)
+
 ## Author
 
 Akanksha Gupta
